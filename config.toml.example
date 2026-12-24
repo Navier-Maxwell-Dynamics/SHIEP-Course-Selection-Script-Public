@@ -1,0 +1,55 @@
+# ============================================================
+# 配置模板：首次启动会自动复制为 config.toml
+# 建议直接使用图形界面「打开浏览器登录并自动识别」自动填写，
+# 不要把自己的真实 Cookie 提交到公开仓库或发给他人。
+# ============================================================
+
+# Proxy Configuration
+USE_PROXY = false  # Set to true to enable SOCKS5 proxy globally
+
+[proxies]
+all = "socks5://127.0.0.1:1080"
+
+# ============================================================
+# User Selection Configurations (占位示例)
+# ============================================================
+
+[[USER_CONFIGS]]
+label = "account_label"
+
+[[USER_CONFIGS.tables]]
+profileId = "PROFILE_ID_A"
+course_ids = [
+  "COURSEID_A1",
+  "COURSEID_A2",
+]
+
+[[USER_CONFIGS.tables]]
+profileId = "PROFILE_ID_B"
+course_ids = [
+  "COURSEID_B1",
+]
+
+[USER_CONFIGS.cookies]
+JSESSIONID = "YOUR_JSESSIONID_HERE"
+SERVERNAME = "YOUR_SERVERNAME_HERE"
+
+# ============================================================
+# Inquiry Configuration (占位示例)
+# ============================================================
+
+[INQUIRY_USER_DATA]
+label = "DefaultInquiryUser"
+profileId = ["PROFILE_ID_A", "PROFILE_ID_B"]
+
+[INQUIRY_USER_DATA.cookies]
+JSESSIONID = "YOUR_JSESSIONID_HERE"
+SERVERNAME = "YOUR_SERVERNAME_HERE"
+
+# ============================================================
+# API Parameters (占位示例)
+# ============================================================
+
+[ENROLLMENT_DATA_API_PARAMS]
+projectId = "PROJECT_ID"
+semesterId = "SEMESTER_ID"

@@ -1,0 +1,343 @@
+import sys
+from pathlib import Path
+
+try:
+    import tomllib  # Python 3.11+ standard library
+except ModuleNotFoundError:
+    import tomli as tomllib  # Fallback to tomli (unlikely for Python 3.12+ projects)
+
+
+def load_config() -> dict:
+    """Load config.toml, return empty config on error"""
+    config_path = Path("config.toml")
+
+    if not config_path.exists():
+        print("Error: config.toml not found.")
+        print("  Copy config.toml.example to config.toml and fill in your credentials.")
+        return _empty_config()
+
+    try:
+        with open(config_path, "rb") as f:  # TOML requires binary mode
+            return tomllib.load(f)
+    except tomllib.TOMLDecodeError as e:
+        print(f"Error: config.toml is not valid TOML: {e}")
+        return _empty_config()
+    except Exception as e:
+        print(f"Error loading config.toml: {e}")
+        return _empty_config()
+
+
+def _empty_config() -> dict:
+    """Return empty config structure to prevent crashes"""
+    return {
+        "USE_PROXY": False,
+        "proxies": {},
+        "USER_CONFIGS": [],
+        "INQUIRY_USER_DATA": {},
+        "ENROLLMENT_DATA_API_PARAMS": {},
+    }
+
+
+# Module-level exports for compatibility
+config = load_config()
+USE_PROXY = config.get("USE_PROXY", False)
+proxies = config.get("proxies", {})
+USER_CONFIGS = config.get("USER_CONFIGS", [])
+INQUIRY_USER_DATA = config.get("INQUIRY_USER_DATA", {})
+ENROLLMENT_DATA_API_PARAMS = config.get("ENROLLMENT_DATA_API_PARAMS", {})
+
+
+def add_course_to_config(label: str, profile_id: str, course_id: str) -> bool:
+    """
+    Add a course ID to the specified user's config.toml configuration.
+
+    Args:
+        label: User label (label in USER_CONFIGS)
+        profile_id: Course table ID (profileId in tables)
+        course_id: Course ID (to be added to course_ids list)
+
+    Returns:
+        True if added successfully, False if failed (not found or already exists)
+    """
+    try:
+        import tomli_w
+    except ImportError:
+        print("Error: tomli_w not installed. Run: uv sync")
+        return False
+
+    config_path = Path("config.toml")
+    if not config_path.exists():
+        print("Error: config.toml not found.")
+        return False
+
+    # Read current config
+    try:
+        with open(config_path, "rb") as f:
+            config_data = tomllib.load(f)
+    except Exception as e:
+        print(f"Error reading config.toml: {e}")
+        return False
+
+    # Find corresponding user config
+    user_config = None
+    for user in config_data.get("USER_CONFIGS", []):
+        if user.get("label") == label:
+            user_config = user
+            break
+
+    if not user_config:
+        print(f"Error: User '{label}' not found in config.toml")
+        return False
+
+    # Find corresponding table (profileId match)
+    target_table = None
+    for table in user_config.get("tables", []):
+        if str(table.get("profileId")) == str(profile_id):
+            target_table = table
+            break
+
+    if not target_table:
+        print(f"Error: Table with profileId '{profile_id}' not found for user '{label}'")
+        return False
+
+    # Check if course ID already exists
+    course_ids = target_table.get("course_ids", [])
+    if course_id in [str(cid) for cid in course_ids]:
+        print(f"Course ID {course_id} already exists in user '{label}', table '{profile_id}'")
+        return False
+
+    # Add course ID
+    course_ids.append(course_id)
+    target_table["course_ids"] = course_ids
+
+    # Write back to TOML
+    try:
+        with open(config_path, "wb") as f:
+            tomli_w.dump(config_data, f)
+        print(f"✓ Successfully added course {course_id} to user '{label}', table '{profile_id}'")
+        return True
+    except Exception as e:
+        print(f"Error writing config.toml: {e}")
+        return False
+
+
+def list_user_configs() -> list[dict]:
+    """
+    List all users and their tables in USER_CONFIGS for interactive selection.
+    Re-reads config.toml each time to reflect latest changes.
+
+    Returns:
+        [{"label": "User_Alice", "tables": [{"profileId": "114514"}, ...]}, ...]
+    """
+    # Re-read config to get latest data (important for interactive sessions)
+    fresh_config = load_config()
+    user_configs = fresh_config.get("USER_CONFIGS", [])
+    return [
+        {
+            "label": user.get("label", "Unknown"),
+            "tables": [
+                {"profileId": str(table.get("profileId", ""))}
+                for table in user.get("tables", [])
+            ]
+        }
+        for user in user_configs
+    ]
+
+
+def create_user_config(label: str, profile_id: str, jsessionid: str, servername: str) -> bool:
+    """
+    Create a new user configuration or add a new table to existing user.
+
+    If user label does not exist: create new user with one table
+    If user label exists: add new table to that user (reuse existing cookies)
+
+    Args:
+        label: User label (e.g., "User_Alice")
+        profile_id: Course table ID
+        jsessionid: JSESSIONID cookie value
+        servername: SERVERNAME cookie value
+
+    Returns:
+        True if created/added successfully, False otherwise
+    """
+    try:
+        import tomli_w
+    except ImportError:
+        print("Error: tomli_w not installed. Run: uv sync")
+        return False
+
+    config_path = Path("config.toml")
+    if not config_path.exists():
+        print("Error: config.toml not found.")
+        return False
+
+    # Read current config
+    try:
+        with open(config_path, "rb") as f:
+            config_data = tomllib.load(f)
+    except Exception as e:
+        print(f"Error reading config.toml: {e}")
+        return False
+
+    # Check if user label already exists
+    existing_user = None
+    for user in config_data.get("USER_CONFIGS", []):
+        if user.get("label") == label:
+            existing_user = user
+            break
+
+    if existing_user:
+        # User exists: check if profileId already exists
+        for table in existing_user.get("tables", []):
+            if str(table.get("profileId")) == str(profile_id):
+                print(f"Error: Table with profileId '{profile_id}' already exists for user '{label}'")
+                return False
+
+        # Add new table to existing user
+        new_table = {
+            "profileId": profile_id,
+            "course_ids": []
+        }
+        existing_user.setdefault("tables", []).append(new_table)
+        print(f"✓ Successfully added table '{profile_id}' to existing user '{label}'")
+    else:
+        # Create new user
+        new_user = {
+            "label": label,
+            "tables": [
+                {
+                    "profileId": profile_id,
+                    "course_ids": []
+                }
+            ],
+            "cookies": {
+                "JSESSIONID": jsessionid,
+                "SERVERNAME": servername
+            }
+        }
+
+        if "USER_CONFIGS" not in config_data:
+            config_data["USER_CONFIGS"] = []
+        config_data["USER_CONFIGS"].append(new_user)
+        print(f"✓ Successfully created user '{label}' with profileId '{profile_id}'")
+
+    # Write back to TOML
+    try:
+        with open(config_path, "wb") as f:
+            tomli_w.dump(config_data, f)
+        return True
+    except Exception as e:
+        print(f"Error writing config.toml: {e}")
+        return False
+
+
+def add_courses_directly():
+    """
+    Directly add known course IDs to config without querying.
+    Use case: user already has course IDs from browser or previous query.
+    """
+    print("--- Add Courses to Config ---")
+
+    # List available user configurations
+    users = list_user_configs()
+
+    print("\nAvailable user configurations:")
+    print("  [0] Create new user")
+    user_map = {}
+    idx = 1
+    for user in users:
+        for table in user["tables"]:
+            print(f"  [{idx}] {user['label']} - profileId: {table['profileId']}")
+            user_map[idx] = (user['label'], table['profileId'])
+            idx += 1
+
+    # User selects target config or creates new
+    try:
+        choice_idx = int(input("\nSelect user configuration [number]: ").strip())
+
+        if choice_idx == 0:
+            # Create new user or add table to existing user
+            print("\n--- Create New User / Add Table ---")
+            label = input("Enter user label (e.g., User_Alice): ").strip()
+            if not label:
+                print("Error: User label cannot be empty")
+                return
+
+            # Check if user already exists
+            import tomllib
+            config_path = Path("config.toml")
+            if config_path.exists():
+                with open(config_path, "rb") as f:
+                    config_data = tomllib.load(f)
+                user_exists = any(u.get("label") == label for u in config_data.get("USER_CONFIGS", []))
+            else:
+                user_exists = False
+
+            profile_id = input("Enter profileId: ").strip()
+            if not profile_id:
+                print("Error: profileId cannot be empty")
+                return
+
+            if user_exists:
+                # User exists, add new table (no need for cookies)
+                print(f"User '{label}' exists, adding new table (using existing cookies)...")
+                if not create_user_config(label, profile_id, "", ""):
+                    print("Failed to add table")
+                    return
+            else:
+                # New user, need cookies
+                jsessionid = input("Enter JSESSIONID cookie: ").strip()
+                if not jsessionid:
+                    print("Error: JSESSIONID cannot be empty")
+                    return
+
+                servername = input("Enter SERVERNAME cookie: ").strip()
+                if not servername:
+                    print("Error: SERVERNAME cannot be empty")
+                    return
+
+                if not create_user_config(label, profile_id, jsessionid, servername):
+                    print("Failed to create user config")
+                    return
+
+            selected_label = label
+            selected_profile_id = profile_id
+
+        elif choice_idx in user_map:
+            selected_label, selected_profile_id = user_map[choice_idx]
+            print(f"Selected: {selected_label} - profileId: {selected_profile_id}")
+
+        else:
+            print("Invalid selection")
+            return
+
+        # Enter course IDs with retry loop
+        while True:
+            course_ids_input = input("\nEnter course ID(s) to add (space/comma separated, or 'q' to cancel): ").strip()
+
+            if course_ids_input.lower() == 'q':
+                print("Add operation cancelled")
+                return
+
+            # Parse multiple IDs (support space and comma separation)
+            course_ids = [cid.strip() for cid in course_ids_input.replace(',', ' ').split() if cid.strip()]
+
+            if not course_ids:
+                print("No course ID entered, please try again")
+                continue
+
+            # Add one by one (no validation, trust user input)
+            success_count = 0
+            for cid in course_ids:
+                if add_course_to_config(selected_label, selected_profile_id, cid):
+                    success_count += 1
+
+            print(f"✓ Successfully added {success_count}/{len(course_ids)} course(s)")
+            break  # Exit retry loop
+
+    except ValueError:
+        print("Invalid input")
+    except KeyboardInterrupt:
+        print("\nAdd operation cancelled")
+
+    print("--- Add Courses Ended ---")

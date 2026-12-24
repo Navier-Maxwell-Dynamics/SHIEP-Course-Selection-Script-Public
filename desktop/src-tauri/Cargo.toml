@@ -1,0 +1,15 @@
+[package]
+name = "shiep-desktop"
+version = "0.2.0-alpha.1"
+edition = "2021"
+license = "AGPL-3.0-only"
+
+[build-dependencies]
+tauri-build = "2"
+
+[dependencies]
+axum = "0.8"
+rand = "0.9"
+serde = { version = "1", features = ["derive"] }
+tauri = "2"
+tokio = { version = "1", features = ["net"] }

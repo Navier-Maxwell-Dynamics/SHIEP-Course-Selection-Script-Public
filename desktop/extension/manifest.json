@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "SHIEP 选课助手",
+  "version": "0.2.0.1",
+  "version_name": "0.2.0-alpha.1",
+  "description": "将教务系统当前选课批次同步到本机 SHIEP 桌面端，在浏览器中确认预选。",
+  "icons": {
+    "128": "icon.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvm6nXnLaf0orJTrf034hLpsIEUBeco63lo4VQHhRz5qaKT3FwgHEf+4HT8Bj53SHtXkExOkCrOf6vDE8WcsLE9WLQ6+bWzyRWu4H0vhbbFCzX3C+J6buX7m13eiEbAkS7I0AkYGhcgrQoW9CJX8lvw0jSH+82HA3QUjNJvUnUwQ5tfDQ8JxF6iZlHzMMhpKRUwjMAsfKFvDIbD2D88l5gZWdfHMrMYcLGrpSMC3dqlnNV8g6CSA5Zee0BN6Rb8EIZAwruBvhPwNArCEiycZ14nALblB6Qdc/pK0Kirqty7GJhL6skzCHCZ6UsTAPVECZiXausTgCh5pN79CGGB+8FwIDAQAB",
+  "permissions": [
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://jw.shiep.edu.cn/*",
+    "http://127.0.0.1/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "SHIEP 选课助手"
+  }
+}

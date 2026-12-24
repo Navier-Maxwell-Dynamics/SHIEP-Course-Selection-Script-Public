@@ -1,0 +1,32 @@
+name: Windows desktop preview
+on:
+  push:
+    branches: [feature/tauri-browser]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHIEP-windows
+          path: |
+            desktop/src-tauri/Cargo.lock
+            desktop/src-tauri/target/release/shiep-desktop.exe
+            desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

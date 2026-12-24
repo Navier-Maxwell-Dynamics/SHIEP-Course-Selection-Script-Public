@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SHIEP 选课助手</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="icon.png" alt="">SHIEP <span>选课助手</span></div>
+    <button id="help">连接指南</button>
+    <button id="pair" title="复制配对码">配对码 <b id="code">…</b></button>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1>课程探索</h1><p id="status" role="status">正在启动桌面端…</p></div>
+      <button id="all" aria-pressed="true">全部课程</button>
+      <button id="list" aria-pressed="false">预选清单 <span id="count">0</span></button>
+    </div>
+    <section class="toolbar">
+      <input id="search" type="search" placeholder="搜索课程、教师、课序号或 ID" aria-label="搜索课程">
+      <select id="day" aria-label="上课日期"><option value="">全部日期</option></select>
+      <label><input id="available" type="checkbox">仅看有余量</label>
+      <label><input id="compatible" type="checkbox">隐藏时间冲突</label>
+    </section>
+    <div id="summary"></div>
+    <section id="catalog" aria-label="课程"></section>
+    <button id="more" hidden>加载更多</button>
+  </main>
+  <dialog id="guide">
+    <h2>连接浏览器</h2>
+    <ol>
+      <li>下载并解压同一测试版的 SHIEP-Extension.zip。</li>
+      <li>在 Chrome 或 Edge 的「管理扩展」中打开开发者模式，选择「加载已解压的扩展程序」，选中含 manifest.json 的文件夹。</li>
+      <li>登录上海电力大学教务系统，进入具体选课批次，打开扩展并输入右上角配对码，点击「同步当前批次」。</li>
+      <li>在这里添加预选，再回到同一批次的扩展读取清单并逐门确认。退出桌面端会清除预选并重置配对码。</li>
+    </ol>
+    <form method="dialog"><button class="primary">知道了</button></form>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

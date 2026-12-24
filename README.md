@@ -1,5 +1,24 @@
 # SHIEP 选课助手 / Course Selection Engine
 
+> 当前分支为 Tauri 2 桌面端与 Chrome / Edge 扩展的探索版。[下载 Windows 测试版并查看安装说明](https://github.com/Navier-Maxwell-Dynamics/SHIEP-Course-Selection-Script-Public/releases/tag/v0.2.0-alpha.1)
+
+## 桌面端与浏览器扩展
+
+在浏览器打开教务系统中的具体选课批次，待课程和人数加载完成后，用扩展输入桌面端的配对码并同步。桌面端支持课程搜索、按星期和余量筛选、预选清单与时间冲突提示。返回扩展读取清单即可检查同步结果。**逐门二次确认后会向教务系统提交真实选课请求。** 离线演示使用独立的示例课程。
+
+桌面端每次保留一个批次，退出时清空清单。冲突检查覆盖预选清单中的课程。浏览器负责登录，扩展将课程信息同步到本机的 `127.0.0.1:37652`。扩展需要教务站点与本机访问权限，配对码保存在浏览器会话中。
+
+Windows 开发环境需要 Node.js 22、Rust stable MSVC、Visual Studio C++ 构建工具、Windows SDK 和 WebView2。进入 `desktop` 后执行以下命令。
+
+```powershell
+npm ci
+npm test
+npm run extension
+npm run build
+```
+
+在 Chrome 或 Edge 开发者模式下加载 `desktop/dist/SHIEP-Extension`。安装包位于 `desktop/src-tauri/target/release/bundle/nsis/`。以下说明适用于 Python 版。
+
 公开版本，不包含任何账号 Cookie、个人配置、个人课表、个人培养计划或浏览器登录数据。
 
 ## 快速开始（Windows 图形界面）

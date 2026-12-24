@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>SHIEP 选课助手</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="json5.min.js"></script>
+  <script type="module" src="popup.js"></script>
+</head>
+<body>
+  <header><img src="icon.png" width="34" alt=""><strong>SHIEP 选课助手</strong></header>
+  <p>待教务选课页加载完成，输入桌面端的配对码。同步其他批次会替换当前清单。</p>
+  <input id="code" aria-label="配对码" placeholder="8 位配对码" maxlength="8" autocomplete="off" spellcheck="false">
+  <button id="sync">同步当前批次</button>
+  <button id="read">读取预选清单</button>
+  <p id="status" role="status"></p>
+  <section id="items"></section>
+  <a href="https://jw.shiep.edu.cn/eams/index.action" target="_blank" rel="noopener">打开教务系统 ↗</a>
+</body>
+</html>

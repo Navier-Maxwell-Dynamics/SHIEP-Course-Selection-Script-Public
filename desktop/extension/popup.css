@@ -1,0 +1,11 @@
+body { width: 315px; padding: 20px; margin: 0; color: #153d37; font: 14px/1.6 'Microsoft YaHei UI', sans-serif; }
+header { display: flex; align-items: center; gap: 10px; font-size: 18px; }
+p { color: #546b65; }
+button, input { box-sizing: border-box; border: none; width: 100%; font: inherit; border-radius: 9px; padding: 10px; }
+input { border: 1px solid #bbcfc6; text-align: center; font-family: Consolas, monospace; font-size: 17px; letter-spacing: 2px; }
+button { cursor: pointer; background: #e3f5de; color: #123d39; margin-top: 10px; }
+#sync, button.confirm { background: #123d39; color: white; }
+button:disabled { opacity: .6; cursor: wait; }
+article { border-top: 1px solid #dde6dd; padding: 12px 0; }
+a { color: #13725d; font-size: 13px; }
+#status { color: #805126; }
